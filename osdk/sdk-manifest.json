@@ -1,0 +1,90 @@
+{
+  "ontologyRid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-cloud-itonami-cli-v1",
+  "ontologyApiName": "cloudItonamiAppItonamiCloudItonamiCli",
+  "ontologySha256": "76b1f57df0d0e9f624bef8f215b67be7bf6105f8538a551483a698f6baa1d6c5",
+  "ontologyMetadataSha256": "90b120ab8cd70e6275579f42678975054b6d4db370238a5e53b8bff57198a3e3",
+  "sdkTreeSha256": "25adc3eebe2fc875ff5daf8c08f5484a8d54f32e2a3d6d5ecfb3d15bee0b498e",
+  "fileCount": 20,
+  "files": [
+    {
+      "path": "sdk/OntologyMetadata.ts",
+      "sha256": "436d6105d57765ee58c3be2cb1c369c84546569fe341133f053c0bab93fe8711"
+    },
+    {
+      "path": "sdk/index.ts",
+      "sha256": "a05733375ca8d5644d8b770577f41423e55e29e5fcc3d4d6f8761945c72d4c0a"
+    },
+    {
+      "path": "sdk/ontology/actions.ts",
+      "sha256": "2869f1cc35bf37e7ef0d75ab1c74920f76cb1ffc08a8bbf6d3e87b5c38928ee7"
+    },
+    {
+      "path": "sdk/ontology/actions/closeWaveDefinition.ts",
+      "sha256": "7107883a7292b9da59f47ba9fd82e5e4183778bf3ced30826dd36e7e6b6d091e"
+    },
+    {
+      "path": "sdk/ontology/actions/openSessionRecord.ts",
+      "sha256": "ae401c028945b5d7cecc105c9e8b2d2b9567542294c7dbd31e13d93881b75d1b"
+    },
+    {
+      "path": "sdk/ontology/actions/pinSurfaceCoordinate.ts",
+      "sha256": "63bd789386fc1e183392460d57805d933701e419e1e7b8aeea99484d9702bd3b"
+    },
+    {
+      "path": "sdk/ontology/actions/recordRuntimeBenchmark.ts",
+      "sha256": "3f348d8b53e39343be6e5d6bc8ec2a845eab72536508418319e7a92e2865af92"
+    },
+    {
+      "path": "sdk/ontology/actions/registerCommandSurface.ts",
+      "sha256": "db75e5b5faa0d0b5c679f100653600f1d4dc67c096175b1e5f8c33b9623f65f5"
+    },
+    {
+      "path": "sdk/ontology/actions/startAgentExecution.ts",
+      "sha256": "34e51916493a7b9ce54e5a754e8acb2077d47012f5c093b0d1c262fb3d9755b7"
+    },
+    {
+      "path": "sdk/ontology/agents.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    },
+    {
+      "path": "sdk/ontology/interfaces.ts",
+      "sha256": "880015bae18831f601d8d4b2bac91a534e2cc2b1b79c6e75658dbf90cf86e3b5"
+    },
+    {
+      "path": "sdk/ontology/interfaces/DomainGovernedArtifact.ts",
+      "sha256": "7ad150b1d264af7e0d624765174825034f7ce356e286aa6e87f96b974aff995e"
+    },
+    {
+      "path": "sdk/ontology/objects.ts",
+      "sha256": "0ea8432d131c96b8d71632f88e8c1bee2c2906701994cc37bedcc8bda591c234"
+    },
+    {
+      "path": "sdk/ontology/objects/AgentExecution.ts",
+      "sha256": "a25ceb790f98ed70cfda20183fe09fb2d524e94741f16482a9131dbd2ca42a83"
+    },
+    {
+      "path": "sdk/ontology/objects/CommandSurface.ts",
+      "sha256": "b3e0497e714a4739cef793239d0bf47a05265cd2ed787904cf0cd80ddbfbf8c9"
+    },
+    {
+      "path": "sdk/ontology/objects/PinnedSurface.ts",
+      "sha256": "ca855c69d695cdbf3012e9e8e2ef19f5be1fdf6382d8a17a26781d1e594d6e0d"
+    },
+    {
+      "path": "sdk/ontology/objects/RuntimeBenchmark.ts",
+      "sha256": "ace8469f8ebb31a2a45ba081d84100b15bd078872a8b1c6a26bf758efba025e2"
+    },
+    {
+      "path": "sdk/ontology/objects/SessionRecord.ts",
+      "sha256": "9d2edd7aa2ace32e4e7ea2543ce64a94d0892e0564c726a6907ca7b69a74339c"
+    },
+    {
+      "path": "sdk/ontology/objects/WaveDefinition.ts",
+      "sha256": "6fe1040c5f738aed3cf5f6a09df9f05e31f4ab304c877706109bbc288266ac60"
+    },
+    {
+      "path": "sdk/ontology/queries.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    }
+  ]
+}
