@@ -11,22 +11,28 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace closeWaveDefinition {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     category: {
       displayName: 'Category';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
+    closedAt: {
+      displayName: 'ClosedAt';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
       nullable: false;
-      type: 'timestamp';
-    };
-    deadlineAt: {
-      displayName: 'DeadlineAt';
-      multiplicity: false;
-      nullable: true;
       type: 'timestamp';
     };
     egressPermitted: {
@@ -53,11 +59,29 @@ export namespace closeWaveDefinition {
       nullable: false;
       type: 'string';
     };
-    isDelivered: {
-      displayName: 'IsDelivered';
+    isClosed: {
+      displayName: 'IsClosed';
       multiplicity: false;
       nullable: false;
       type: 'boolean';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    openedAt: {
+      displayName: 'OpenedAt';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -71,23 +95,25 @@ export namespace closeWaveDefinition {
       nullable: false;
       type: 'string';
     };
-    waveLabel: {
-      displayName: 'WaveLabel';
+    waveNumber: {
+      displayName: 'WaveNumber';
       multiplicity: false;
       nullable: false;
-      type: 'string';
+      type: 'integer';
     };
   };
 
   /**
-   * Marks a wave definition as fully delivered and records the closure timestamp.
+   * Closes a wave definition, preventing further agent executions from being associated with it, and records the close timestamp.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly category: ActionParam.PrimitiveType<'string'>;
 
-    readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
+    readonly closedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
-    readonly deadlineAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -97,19 +123,25 @@ export namespace closeWaveDefinition {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isDelivered: ActionParam.PrimitiveType<'boolean'>;
+    readonly isClosed: ActionParam.PrimitiveType<'boolean'>;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly openedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
 
-    readonly waveLabel: ActionParam.PrimitiveType<'string'>;
+    readonly waveNumber: ActionParam.PrimitiveType<'integer'>;
   }
 
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Marks a wave definition as fully delivered and records the closure timestamp.
+     * Closes a wave definition, preventing further agent executions from being associated with it, and records the close timestamp.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: closeWaveDefinition.Params,
@@ -124,28 +156,32 @@ export namespace closeWaveDefinition {
 }
 
 /**
- * Marks a wave definition as fully delivered and records the closure timestamp.
+ * Closes a wave definition, preventing further agent executions from being associated with it, and records the close timestamp.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"string">} category
+ * @param {ActionParam.PrimitiveType<"timestamp">} [closedAt]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"timestamp">} [deadlineAt]
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} isDelivered
+ * @param {ActionParam.PrimitiveType<"boolean">} isClosed
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [openedAt]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
- * @param {ActionParam.PrimitiveType<"string">} waveLabel
+ * @param {ActionParam.PrimitiveType<"integer">} waveNumber
  */
 export interface closeWaveDefinition extends ActionDefinition<closeWaveDefinition.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'closeWaveDefinition';
-    description: 'Marks a wave definition as fully delivered and records the closure timestamp.';
+    description: 'Closes a wave definition, preventing further agent executions from being associated with it, and records the close timestamp.';
     displayName: 'Close Wave Definition';
     modifiedEntities: {
       WaveDefinition: {

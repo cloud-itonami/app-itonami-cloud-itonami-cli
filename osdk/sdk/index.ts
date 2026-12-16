@@ -14,6 +14,8 @@ export * as $Interfaces from './ontology/interfaces.js';
 export {
   AgentExecution,
   CommandSurface,
+  RepositoryAnchor,
+  SekaiShushuDomain,
   PinnedSurface,
   RuntimeBenchmark,
   SessionRecord,

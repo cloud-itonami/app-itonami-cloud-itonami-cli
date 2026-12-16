@@ -2,7 +2,7 @@
   "actionTypes": {
     "close-wave-definition": {
       "apiName": "close-wave-definition",
-      "description": "Marks a wave definition as fully delivered and records the closure timestamp.",
+      "description": "Closes a wave definition, preventing further agent executions from being associated with it, and records the close timestamp.",
       "displayName": "Close Wave Definition",
       "operations": [
         {
@@ -11,6 +11,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "category": {
           "dataType": {
             "type": "string"
@@ -20,6 +29,15 @@
           "required": true,
           "typeClasses": []
         },
+        "closedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "ClosedAt",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -27,15 +45,6 @@
           "description": "",
           "displayName": "CreatedAt",
           "required": true,
-          "typeClasses": []
-        },
-        "deadlineAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "DeadlineAt",
-          "required": false,
           "typeClasses": []
         },
         "egressPermitted": {
@@ -118,13 +127,40 @@
             }
           }
         },
-        "isDelivered": {
+        "isClosed": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "IsDelivered",
+          "displayName": "IsClosed",
           "required": true,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "openedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "OpenedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -145,12 +181,12 @@
           "required": true,
           "typeClasses": []
         },
-        "waveLabel": {
+        "waveNumber": {
           "dataType": {
-            "type": "string"
+            "type": "integer"
           },
           "description": "",
-          "displayName": "WaveLabel",
+          "displayName": "WaveNumber",
           "required": true,
           "typeClasses": []
         }
@@ -160,7 +196,7 @@
     },
     "open-session-record": {
       "apiName": "open-session-record",
-      "description": "Opens a new authenticated CLI session with a given label and marks it as active.",
+      "description": "Opens a new REPL or one-shot session with the given authentication label, setting isActive to true and recording the open timestamp.",
       "displayName": "Open Session Record",
       "operations": [
         {
@@ -169,6 +205,33 @@
         }
       ],
       "parameters": {
+        "authLabel": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "AuthLabel",
+          "required": true,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "closedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "ClosedAt",
+          "required": true,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -264,7 +327,16 @@
           },
           "description": "",
           "displayName": "IsActive",
-          "required": true,
+          "required": false,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
           "typeClasses": []
         },
         "openedAt": {
@@ -276,22 +348,22 @@
           "required": true,
           "typeClasses": []
         },
-        "reconnectCount": {
-          "dataType": {
-            "type": "integer"
-          },
-          "description": "",
-          "displayName": "ReconnectCount",
-          "required": false,
-          "typeClasses": []
-        },
-        "sessionLabel": {
+        "repositoryAnchorId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "SessionLabel",
-          "required": true,
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "storeRef": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "StoreRef",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -318,7 +390,7 @@
     },
     "pin-surface-coordinate": {
       "apiName": "pin-surface-coordinate",
-      "description": "Pins a dependency coordinate to an exact git SHA, enforcing reproducibility across project files.",
+      "description": "Pins a surface to a specific content digest for reproducibility verification, computing and storing the SHA-256 digest.",
       "displayName": "Pin Surface Coordinate",
       "operations": [
         {
@@ -327,13 +399,13 @@
         }
       ],
       "parameters": {
-        "coordinateId": {
+        "canonicalTargetId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "CoordinateId",
-          "required": true,
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -343,15 +415,6 @@
           "description": "",
           "displayName": "CreatedAt",
           "required": true,
-          "typeClasses": []
-        },
-        "declaredInFile": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "DeclaredInFile",
-          "required": false,
           "typeClasses": []
         },
         "egressPermitted": {
@@ -434,21 +497,57 @@
             }
           }
         },
-        "isFloor": {
+        "isVerified": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "IsFloor",
-          "required": true,
+          "displayName": "IsVerified",
+          "required": false,
           "typeClasses": []
         },
-        "pinnedSha": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "PinnedSha",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "pinnedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "PinnedAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "pinnedDigest": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "PinnedDigest",
+          "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "surfaceRef": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "SurfaceRef",
           "required": true,
           "typeClasses": []
         },
@@ -476,7 +575,7 @@
     },
     "record-runtime-benchmark": {
       "apiName": "record-runtime-benchmark",
-      "description": "Logs a measured benchmark result including duration, pass/fail status, and timestamp.",
+      "description": "Records a new runtime benchmark measurement including latency, throughput, and memory metrics, evaluating whether the run passes acceptance thresholds.",
       "displayName": "Record Runtime Benchmark",
       "operations": [
         {
@@ -485,13 +584,22 @@
         }
       ],
       "parameters": {
-        "benchmarkLabel": {
+        "benchmarkDate": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "BenchmarkDate",
+          "required": true,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "BenchmarkLabel",
-          "required": true,
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -500,15 +608,6 @@
           },
           "description": "",
           "displayName": "CreatedAt",
-          "required": true,
-          "typeClasses": []
-        },
-        "durationMs": {
-          "dataType": {
-            "type": "double"
-          },
-          "description": "",
-          "displayName": "DurationMs",
           "required": true,
           "typeClasses": []
         },
@@ -592,22 +691,58 @@
             }
           }
         },
-        "isPassing": {
+        "isPass": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "IsPassing",
+          "displayName": "IsPass",
+          "required": false,
+          "typeClasses": []
+        },
+        "latencyMs": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "LatencyMs",
           "required": true,
           "typeClasses": []
         },
-        "measuredAt": {
+        "memoryMb": {
           "dataType": {
-            "type": "timestamp"
+            "type": "double"
           },
           "description": "",
-          "displayName": "MeasuredAt",
+          "displayName": "MemoryMb",
           "required": false,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "throughputOps": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "ThroughputOps",
+          "required": true,
           "typeClasses": []
         },
         "updatedAt": {
@@ -634,7 +769,7 @@
     },
     "register-command-surface": {
       "apiName": "register-command-surface",
-      "description": "Registers a new command or subcommand in the CLI surface with its term, route count, and interactivity flag.",
+      "description": "Registers a new terminal command term and its handler into the CLI dispatch table, setting isRegistered to true and recording the registration timestamp.",
       "displayName": "Register Command Surface",
       "operations": [
         {
@@ -643,6 +778,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "commandTerm": {
           "dataType": {
             "type": "string"
@@ -741,21 +885,48 @@
             }
           }
         },
-        "isInteractive": {
+        "handlerRef": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "HandlerRef",
+          "required": true,
+          "typeClasses": []
+        },
+        "isRegistered": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "IsInteractive",
-          "required": true,
+          "displayName": "IsRegistered",
+          "required": false,
           "typeClasses": []
         },
-        "lastModified": {
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "registeredAt": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
-          "displayName": "LastModified",
+          "displayName": "RegisteredAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
           "required": false,
           "typeClasses": []
         },
@@ -792,7 +963,7 @@
     },
     "start-agent-execution": {
       "apiName": "start-agent-execution",
-      "description": "Initiates a new agent execution record with a given label and capacity allocation.",
+      "description": "Initiates a governed agent execution with a specified execution mode and egress posture, recording the start timestamp and computing the validation digest.",
       "displayName": "Start Agent Execution",
       "operations": [
         {
@@ -801,21 +972,30 @@
         }
       ],
       "parameters": {
-        "agentLabel": {
+        "canonicalTargetId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "AgentLabel",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "capacityUsed": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "CapacityUsed",
           "required": true,
           "typeClasses": []
         },
-        "capacityUnits": {
+        "completedAt": {
           "dataType": {
-            "type": "integer"
+            "type": "timestamp"
           },
           "description": "",
-          "displayName": "CapacityUnits",
+          "displayName": "CompletedAt",
           "required": true,
           "typeClasses": []
         },
@@ -908,13 +1088,22 @@
             }
           }
         },
-        "isCompleted": {
+        "ontologyVerificationState": {
           "dataType": {
-            "type": "boolean"
+            "type": "string"
           },
           "description": "",
-          "displayName": "IsCompleted",
-          "required": true,
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "startedAt": {
@@ -923,7 +1112,7 @@
           },
           "description": "",
           "displayName": "StartedAt",
-          "required": false,
+          "required": true,
           "typeClasses": []
         },
         "updatedAt": {
@@ -951,117 +1140,109 @@
   },
   "actionTypesFullMetadata": {},
   "interfaceTypes": {
-    "DomainGovernedArtifact": {
+    "gov.DomainGovernedArtifact": {
       "allExtendsInterfaces": [],
       "allLinks": {},
       "allProperties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "allPropertiesV2": {},
-      "apiName": "DomainGovernedArtifact",
-      "description": "Common governed interface for cloud-itonami/app-itonami-cloud-itonami-cli under ADR-2608130100 and ADR-0093.",
+      "apiName": "gov.DomainGovernedArtifact",
+      "description": "Canonical governed artifact interface imported from west-manifest governance-core.",
       "displayName": "DomainGovernedArtifact",
       "extendsInterfaces": [],
       "implementedByObjectTypes": [],
       "links": {},
       "properties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "propertiesV2": {},
-      "rid": "ri.interface.DomainGovernedArtifact"
+      "rid": "ri.interface.gov.DomainGovernedArtifact"
     }
   },
   "objectTypes": {
     "AgentExecution": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1074,7 +1255,7 @@
           "cardinality": "ONE",
           "displayName": "commandSurface",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.CommandSurface.command-surface-to-agent-execution.AgentExecution",
+          "linkTypeRid": "ri.CommandSurface.command-surface-executes-agent.AgentExecution",
           "objectTypeApiName": "CommandSurface",
           "status": "ACTIVE"
         },
@@ -1082,17 +1263,17 @@
           "apiName": "sessionRecords",
           "cardinality": "MANY",
           "displayName": "sessionRecords",
-          "linkTypeRid": "ri.AgentExecution.agent-execution-to-session-record.SessionRecord",
+          "linkTypeRid": "ri.AgentExecution.agent-execution-belongs-to-session.SessionRecord",
           "objectTypeApiName": "SessionRecord",
           "status": "ACTIVE"
         },
         {
-          "apiName": "runtimeBenchmark",
+          "apiName": "waveDefinition",
           "cardinality": "ONE",
-          "displayName": "runtimeBenchmark",
+          "displayName": "waveDefinition",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.RuntimeBenchmark.runtime-benchmark-to-agent-execution.AgentExecution",
-          "objectTypeApiName": "RuntimeBenchmark",
+          "linkTypeRid": "ri.WaveDefinition.wave-definition-contains-agent-execution.AgentExecution",
+          "objectTypeApiName": "WaveDefinition",
           "status": "ACTIVE"
         }
       ],
@@ -1100,7 +1281,7 @@
         "aliases": [],
         "apiName": "AgentExecution",
         "datasources": [],
-        "description": "A single agent run within the Itonami Cloud platform, tracking lifecycle, capacity, and outcome.",
+        "description": "A single governed execution of an Itonami Cloud agent, tracking lifecycle from start through completion with egress and validation posture.",
         "displayName": "Agent Execution",
         "icon": {
           "color": "#2D72D2",
@@ -1110,24 +1291,36 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "agentLabel": {
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "AgentLabel",
-            "rid": "ri.AgentExecution.agentLabel",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.AgentExecution.canonicalTargetId",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "capacityUnits": {
+          "capacityUsed": {
             "dataType": {
-              "type": "integer"
+              "type": "double"
             },
-            "displayName": "CapacityUnits",
-            "rid": "ri.AgentExecution.capacityUnits",
+            "displayName": "CapacityUsed",
+            "rid": "ri.AgentExecution.capacityUsed",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "completedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "CompletedAt",
+            "rid": "ri.AgentExecution.completedAt",
             "status": {
               "type": "active"
             },
@@ -1194,12 +1387,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isCompleted": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "boolean"
+              "type": "string"
             },
-            "displayName": "IsCompleted",
-            "rid": "ri.AgentExecution.isCompleted",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.AgentExecution.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.AgentExecution.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1252,7 +1457,7 @@
     "CommandSurface": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1264,17 +1469,34 @@
           "apiName": "agentExecutions",
           "cardinality": "MANY",
           "displayName": "agentExecutions",
-          "linkTypeRid": "ri.CommandSurface.command-surface-to-agent-execution.AgentExecution",
+          "linkTypeRid": "ri.CommandSurface.command-surface-executes-agent.AgentExecution",
           "objectTypeApiName": "AgentExecution",
           "status": "ACTIVE"
         },
         {
-          "apiName": "waveDefinition",
+          "apiName": "pinnedSurfaces",
+          "cardinality": "MANY",
+          "displayName": "pinnedSurfaces",
+          "linkTypeRid": "ri.CommandSurface.command-surface-pins-surface.PinnedSurface",
+          "objectTypeApiName": "PinnedSurface",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "repositoryAnchor",
           "cardinality": "ONE",
-          "displayName": "waveDefinition",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.WaveDefinition.wave-definition-to-command-surface.CommandSurface",
-          "objectTypeApiName": "WaveDefinition",
+          "displayName": "repositoryAnchor",
+          "foreignKeyPropertyApiName": "repositoryAnchorId",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.itonami-cloud-cli-ontology-to-repository-anchor.CommandSurface",
+          "objectTypeApiName": "gov.RepositoryAnchor",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "canonicalDomain",
+          "cardinality": "ONE",
+          "displayName": "canonicalDomain",
+          "foreignKeyPropertyApiName": "canonicalTargetId",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.itonami-cloud-cli-ontology-to-canonical-parent.CommandSurface",
+          "objectTypeApiName": "oac.SekaiShushuDomain",
           "status": "ACTIVE"
         }
       ],
@@ -1282,7 +1504,7 @@
         "aliases": [],
         "apiName": "CommandSurface",
         "datasources": [],
-        "description": "A named command or subcommand exposed by the Itonami CLI, mapped to a route and argument grammar.",
+        "description": "A named terminal command route registered in the Itonami CLI, mapping a term to a handler and its associated route count.",
         "displayName": "Command Surface",
         "icon": {
           "color": "#2D72D2",
@@ -1292,6 +1514,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.CommandSurface.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "commandTerm": {
             "dataType": {
               "type": "string"
@@ -1364,24 +1598,60 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isInteractive": {
+          "handlerRef": {
             "dataType": {
-              "type": "boolean"
+              "type": "string"
             },
-            "displayName": "IsInteractive",
-            "rid": "ri.CommandSurface.isInteractive",
+            "displayName": "HandlerRef",
+            "rid": "ri.CommandSurface.handlerRef",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "lastModified": {
+          "isRegistered": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "IsRegistered",
+            "rid": "ri.CommandSurface.isRegistered",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.CommandSurface.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "registeredAt": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "LastModified",
-            "rid": "ri.CommandSurface.lastModified",
+            "displayName": "RegisteredAt",
+            "rid": "ri.CommandSurface.registeredAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.CommandSurface.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1434,7 +1704,7 @@
     "PinnedSurface": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1443,11 +1713,12 @@
       },
       "linkTypes": [
         {
-          "apiName": "waveDefinitions",
-          "cardinality": "MANY",
-          "displayName": "waveDefinitions",
-          "linkTypeRid": "ri.PinnedSurface.pinned-surface-to-wave-definition.WaveDefinition",
-          "objectTypeApiName": "WaveDefinition",
+          "apiName": "commandSurface",
+          "cardinality": "ONE",
+          "displayName": "commandSurface",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.CommandSurface.command-surface-pins-surface.PinnedSurface",
+          "objectTypeApiName": "CommandSurface",
           "status": "ACTIVE"
         }
       ],
@@ -1455,8 +1726,8 @@
         "aliases": [],
         "apiName": "PinnedSurface",
         "datasources": [],
-        "description": "A dependency or library coordinate pinned to an exact git SHA, ensuring reproducible builds across project files.",
-        "displayName": "Pinned Surface",
+        "description": "A pinned coordinate binding a specific surface to a verified state, used by the verify-pinned-surface script to ensure reproducibility.",
+        "displayName": "Pinned Surface Coordinate",
         "icon": {
           "color": "#2D72D2",
           "name": "cube",
@@ -1465,12 +1736,12 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "coordinateId": {
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "CoordinateId",
-            "rid": "ri.PinnedSurface.coordinateId",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.PinnedSurface.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1483,18 +1754,6 @@
             },
             "displayName": "CreatedAt",
             "rid": "ri.PinnedSurface.createdAt",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "declaredInFile": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "DeclaredInFile",
-            "rid": "ri.PinnedSurface.declaredInFile",
             "status": {
               "type": "active"
             },
@@ -1549,24 +1808,72 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isFloor": {
+          "isVerified": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsFloor",
-            "rid": "ri.PinnedSurface.isFloor",
+            "displayName": "IsVerified",
+            "rid": "ri.PinnedSurface.isVerified",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "pinnedSha": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "PinnedSha",
-            "rid": "ri.PinnedSurface.pinnedSha",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.PinnedSurface.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "pinnedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "PinnedAt",
+            "rid": "ri.PinnedSurface.pinnedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "pinnedDigest": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "PinnedDigest",
+            "rid": "ri.PinnedSurface.pinnedDigest",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.PinnedSurface.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "surfaceRef": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "SurfaceRef",
+            "rid": "ri.PinnedSurface.surfaceRef",
             "status": {
               "type": "active"
             },
@@ -1607,7 +1914,7 @@
     "RuntimeBenchmark": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1616,11 +1923,12 @@
       },
       "linkTypes": [
         {
-          "apiName": "agentExecutions",
-          "cardinality": "MANY",
-          "displayName": "agentExecutions",
-          "linkTypeRid": "ri.RuntimeBenchmark.runtime-benchmark-to-agent-execution.AgentExecution",
-          "objectTypeApiName": "AgentExecution",
+          "apiName": "waveDefinition",
+          "cardinality": "ONE",
+          "displayName": "waveDefinition",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.WaveDefinition.wave-definition-records-benchmark.RuntimeBenchmark",
+          "objectTypeApiName": "WaveDefinition",
           "status": "ACTIVE"
         }
       ],
@@ -1628,7 +1936,7 @@
         "aliases": [],
         "apiName": "RuntimeBenchmark",
         "datasources": [],
-        "description": "A measured performance or capacity benchmark for the Itonami Cloud runtime, including cold-start and steady-state metrics.",
+        "description": "A recorded performance benchmark of the Itonami Cloud runtime, capturing latency, throughput, and resource metrics.",
         "displayName": "Runtime Benchmark",
         "icon": {
           "color": "#2D72D2",
@@ -1638,12 +1946,24 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "benchmarkLabel": {
+          "benchmarkDate": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "BenchmarkDate",
+            "rid": "ri.RuntimeBenchmark.benchmarkDate",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "BenchmarkLabel",
-            "rid": "ri.RuntimeBenchmark.benchmarkLabel",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.RuntimeBenchmark.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1656,18 +1976,6 @@
             },
             "displayName": "CreatedAt",
             "rid": "ri.RuntimeBenchmark.createdAt",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "durationMs": {
-            "dataType": {
-              "type": "double"
-            },
-            "displayName": "DurationMs",
-            "rid": "ri.RuntimeBenchmark.durationMs",
             "status": {
               "type": "active"
             },
@@ -1722,24 +2030,72 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isPassing": {
+          "isPass": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsPassing",
-            "rid": "ri.RuntimeBenchmark.isPassing",
+            "displayName": "IsPass",
+            "rid": "ri.RuntimeBenchmark.isPass",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "measuredAt": {
+          "latencyMs": {
             "dataType": {
-              "type": "timestamp"
+              "type": "double"
             },
-            "displayName": "MeasuredAt",
-            "rid": "ri.RuntimeBenchmark.measuredAt",
+            "displayName": "LatencyMs",
+            "rid": "ri.RuntimeBenchmark.latencyMs",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "memoryMb": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "MemoryMb",
+            "rid": "ri.RuntimeBenchmark.memoryMb",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.RuntimeBenchmark.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.RuntimeBenchmark.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "throughputOps": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "ThroughputOps",
+            "rid": "ri.RuntimeBenchmark.throughputOps",
             "status": {
               "type": "active"
             },
@@ -1780,7 +2136,7 @@
     "SessionRecord": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1793,7 +2149,7 @@
           "cardinality": "ONE",
           "displayName": "agentExecution",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.AgentExecution.agent-execution-to-session-record.SessionRecord",
+          "linkTypeRid": "ri.AgentExecution.agent-execution-belongs-to-session.SessionRecord",
           "objectTypeApiName": "AgentExecution",
           "status": "ACTIVE"
         }
@@ -1802,7 +2158,7 @@
         "aliases": [],
         "apiName": "SessionRecord",
         "datasources": [],
-        "description": "An authenticated CLI session, tracking login state, label, and associated agent executions.",
+        "description": "An interactive REPL or one-shot session opened through the Itonami CLI, tracking authentication label and lifecycle.",
         "displayName": "Session Record",
         "icon": {
           "color": "#2D72D2",
@@ -1812,6 +2168,42 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "authLabel": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "AuthLabel",
+            "rid": "ri.SessionRecord.authLabel",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.SessionRecord.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "closedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "ClosedAt",
+            "rid": "ri.SessionRecord.closedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1884,6 +2276,18 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.SessionRecord.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "openedAt": {
             "dataType": {
               "type": "timestamp"
@@ -1896,24 +2300,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "reconnectCount": {
+          "repositoryAnchorId": {
             "dataType": {
-              "type": "integer"
+              "type": "string"
             },
-            "displayName": "ReconnectCount",
-            "rid": "ri.SessionRecord.reconnectCount",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.SessionRecord.repositoryAnchorId",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "sessionLabel": {
+          "storeRef": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "SessionLabel",
-            "rid": "ri.SessionRecord.sessionLabel",
+            "displayName": "StoreRef",
+            "rid": "ri.SessionRecord.storeRef",
             "status": {
               "type": "active"
             },
@@ -1954,7 +2358,7 @@
     "WaveDefinition": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1963,20 +2367,19 @@
       },
       "linkTypes": [
         {
-          "apiName": "pinnedSurface",
-          "cardinality": "ONE",
-          "displayName": "pinnedSurface",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.PinnedSurface.pinned-surface-to-wave-definition.WaveDefinition",
-          "objectTypeApiName": "PinnedSurface",
+          "apiName": "agentExecutions",
+          "cardinality": "MANY",
+          "displayName": "agentExecutions",
+          "linkTypeRid": "ri.WaveDefinition.wave-definition-contains-agent-execution.AgentExecution",
+          "objectTypeApiName": "AgentExecution",
           "status": "ACTIVE"
         },
         {
-          "apiName": "commandSurfaces",
+          "apiName": "runtimeBenchmarks",
           "cardinality": "MANY",
-          "displayName": "commandSurfaces",
-          "linkTypeRid": "ri.WaveDefinition.wave-definition-to-command-surface.CommandSurface",
-          "objectTypeApiName": "CommandSurface",
+          "displayName": "runtimeBenchmarks",
+          "linkTypeRid": "ri.WaveDefinition.wave-definition-records-benchmark.RuntimeBenchmark",
+          "objectTypeApiName": "RuntimeBenchmark",
           "status": "ACTIVE"
         }
       ],
@@ -1984,7 +2387,7 @@
         "aliases": [],
         "apiName": "WaveDefinition",
         "datasources": [],
-        "description": "A release wave grouping for the Itonami Cloud platform, tracking scope, category, and delivery status.",
+        "description": "A deployment wave definition used by the Itonami CLI to coordinate release and infrastructure changes across the cloud-itonami platform.",
         "displayName": "Wave Definition",
         "icon": {
           "color": "#2D72D2",
@@ -1994,6 +2397,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.WaveDefinition.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "category": {
             "dataType": {
               "type": "string"
@@ -2006,24 +2421,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "createdAt": {
+          "closedAt": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "CreatedAt",
-            "rid": "ri.WaveDefinition.createdAt",
+            "displayName": "ClosedAt",
+            "rid": "ri.WaveDefinition.closedAt",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "deadlineAt": {
+          "createdAt": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "DeadlineAt",
-            "rid": "ri.WaveDefinition.deadlineAt",
+            "displayName": "CreatedAt",
+            "rid": "ri.WaveDefinition.createdAt",
             "status": {
               "type": "active"
             },
@@ -2078,12 +2493,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isDelivered": {
+          "isClosed": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsDelivered",
-            "rid": "ri.WaveDefinition.isDelivered",
+            "displayName": "IsClosed",
+            "rid": "ri.WaveDefinition.isClosed",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.WaveDefinition.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "openedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "OpenedAt",
+            "rid": "ri.WaveDefinition.openedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.WaveDefinition.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -2114,12 +2565,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "waveLabel": {
+          "waveNumber": {
             "dataType": {
-              "type": "string"
+              "type": "integer"
             },
-            "displayName": "WaveLabel",
-            "rid": "ri.WaveDefinition.waveLabel",
+            "displayName": "WaveNumber",
+            "rid": "ri.WaveDefinition.waveNumber",
             "status": {
               "type": "active"
             },
@@ -2132,54 +2583,176 @@
         "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
+    },
+    "gov.RepositoryAnchor": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "itonamiCloudCliOntologyGovernedRecords",
+          "cardinality": "MANY",
+          "displayName": "itonamiCloudCliOntologyGovernedRecords",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.itonami-cloud-cli-ontology-to-repository-anchor.CommandSurface",
+          "objectTypeApiName": "CommandSurface",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "gov.RepositoryAnchor",
+        "datasources": [],
+        "displayName": "Repository Anchor",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "repoId",
+        "properties": {
+          "org": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Owned Organization",
+            "rid": "ri.gov.RepositoryAnchor.org",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repoId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Repository ID",
+            "rid": "ri.gov.RepositoryAnchor.repoId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "verificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Verification State",
+            "rid": "ri.gov.RepositoryAnchor.verificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.gov.RepositoryAnchor",
+        "status": "ACTIVE",
+        "titleProperty": "repoId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "oac.SekaiShushuDomain": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "itonamiCloudCliOntologyDomainItems",
+          "cardinality": "MANY",
+          "displayName": "itonamiCloudCliOntologyDomainItems",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.itonami-cloud-cli-ontology-to-canonical-parent.CommandSurface",
+          "objectTypeApiName": "CommandSurface",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "oac.SekaiShushuDomain",
+        "datasources": [],
+        "displayName": "Sekai Shushu Domain",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "domainId",
+        "properties": {
+          "canonicalCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Code",
+            "rid": "ri.oac.SekaiShushuDomain.canonicalCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "domainId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Parent ID",
+            "rid": "ri.oac.SekaiShushuDomain.domainId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.oac.SekaiShushuDomain",
+        "status": "ACTIVE",
+        "titleProperty": "domainId"
+      },
+      "sharedPropertyTypeMapping": {}
     }
   },
   "ontology": {
     "apiName": "cloudItonamiAppItonamiCloudItonamiCli",
-    "description": "Ontology for the Itonami Cloud terminal front-end, its command surface, agent execution model, and pinned dependency governance.",
+    "description": "Governed ontology for the Itonami Cloud terminal front end, covering command surfaces, agent executions, session records, wave definitions, runtime benchmarks, and pinned surface coordinates.",
     "displayName": "Itonami Cloud CLI Ontology",
     "rid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-cloud-itonami-cli-v1"
   },
   "queryTypes": {},
   "sharedPropertyTypes": {
-    "egressPermitted": {
-      "apiName": "egressPermitted",
+    "gov.egressPermitted": {
+      "apiName": "gov.egressPermitted",
       "dataType": {
         "type": "boolean"
       },
-      "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-      "displayName": "Egress Permitted",
-      "rid": "ri.spt.egressPermitted",
+      "displayName": "gov.egressPermitted",
+      "rid": "ri.spt.gov.egressPermitted",
       "typeClasses": []
     },
-    "executionMode": {
-      "apiName": "executionMode",
+    "gov.executionMode": {
+      "apiName": "gov.executionMode",
       "dataType": {
         "type": "string"
       },
-      "description": "Palantir OSDK governed execution mode.",
-      "displayName": "Execution Mode",
-      "rid": "ri.spt.executionMode",
+      "displayName": "gov.executionMode",
+      "rid": "ri.spt.gov.executionMode",
       "typeClasses": []
     },
-    "governanceStatus": {
-      "apiName": "governanceStatus",
+    "gov.governanceStatus": {
+      "apiName": "gov.governanceStatus",
       "dataType": {
         "type": "string"
       },
-      "description": "Fail-closed OSDK governance state.",
-      "displayName": "Governance Status",
-      "rid": "ri.spt.governanceStatus",
+      "displayName": "gov.governanceStatus",
+      "rid": "ri.spt.gov.governanceStatus",
       "typeClasses": []
     },
-    "validationDigest": {
-      "apiName": "validationDigest",
+    "gov.validationDigest": {
+      "apiName": "gov.validationDigest",
       "dataType": {
         "type": "string"
       },
-      "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-      "displayName": "Validation Digest",
-      "rid": "ri.spt.validationDigest",
+      "displayName": "gov.validationDigest",
+      "rid": "ri.spt.gov.validationDigest",
       "typeClasses": []
     }
   },

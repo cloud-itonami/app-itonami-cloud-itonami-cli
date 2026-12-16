@@ -11,10 +11,10 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace pinSurfaceCoordinate {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    coordinateId: {
-      displayName: 'CoordinateId';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
     createdAt: {
@@ -22,12 +22,6 @@ export namespace pinSurfaceCoordinate {
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
-    };
-    declaredInFile: {
-      displayName: 'DeclaredInFile';
-      multiplicity: false;
-      nullable: true;
-      type: 'string';
     };
     egressPermitted: {
       displayName: 'EgressPermitted';
@@ -53,14 +47,38 @@ export namespace pinSurfaceCoordinate {
       nullable: false;
       type: 'string';
     };
-    isFloor: {
-      displayName: 'IsFloor';
+    isVerified: {
+      displayName: 'IsVerified';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'boolean';
     };
-    pinnedSha: {
-      displayName: 'PinnedSha';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    pinnedAt: {
+      displayName: 'PinnedAt';
+      multiplicity: false;
+      nullable: false;
+      type: 'timestamp';
+    };
+    pinnedDigest: {
+      displayName: 'PinnedDigest';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    surfaceRef: {
+      displayName: 'SurfaceRef';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -80,14 +98,12 @@ export namespace pinSurfaceCoordinate {
   };
 
   /**
-   * Pins a dependency coordinate to an exact git SHA, enforcing reproducibility across project files.
+   * Pins a surface to a specific content digest for reproducibility verification, computing and storing the SHA-256 digest.
    */
   export interface Params {
-    readonly coordinateId: ActionParam.PrimitiveType<'string'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
-
-    readonly declaredInFile?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -97,9 +113,17 @@ export namespace pinSurfaceCoordinate {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isFloor: ActionParam.PrimitiveType<'boolean'>;
+    readonly isVerified?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly pinnedSha: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly pinnedAt: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly pinnedDigest: ActionParam.PrimitiveType<'string'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly surfaceRef: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -109,7 +133,7 @@ export namespace pinSurfaceCoordinate {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Pins a dependency coordinate to an exact git SHA, enforcing reproducibility across project files.
+     * Pins a surface to a specific content digest for reproducibility verification, computing and storing the SHA-256 digest.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: pinSurfaceCoordinate.Params,
@@ -124,28 +148,31 @@ export namespace pinSurfaceCoordinate {
 }
 
 /**
- * Pins a dependency coordinate to an exact git SHA, enforcing reproducibility across project files.
+ * Pins a surface to a specific content digest for reproducibility verification, computing and storing the SHA-256 digest.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} coordinateId
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"string">} [declaredInFile]
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} isFloor
- * @param {ActionParam.PrimitiveType<"string">} pinnedSha
+ * @param {ActionParam.PrimitiveType<"boolean">} [isVerified]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"timestamp">} pinnedAt
+ * @param {ActionParam.PrimitiveType<"string">} pinnedDigest
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} surfaceRef
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface pinSurfaceCoordinate extends ActionDefinition<pinSurfaceCoordinate.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'pinSurfaceCoordinate';
-    description: 'Pins a dependency coordinate to an exact git SHA, enforcing reproducibility across project files.';
+    description: 'Pins a surface to a specific content digest for reproducibility verification, computing and storing the SHA-256 digest.';
     displayName: 'Pin Surface Coordinate';
     modifiedEntities: {
       PinnedSurface: {

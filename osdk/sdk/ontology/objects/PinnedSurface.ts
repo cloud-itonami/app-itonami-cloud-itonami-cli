@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { WaveDefinition } from './WaveDefinition.js';
+import type { CommandSurface } from './CommandSurface.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,41 +17,38 @@ import type {
 
 export namespace PinnedSurface {
   export type PropertyKeys =
-    | 'coordinateId'
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'declaredInFile'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isFloor'
-    | 'pinnedSha'
+    | 'isVerified'
+    | 'ontologyVerificationState'
+    | 'pinnedAt'
+    | 'pinnedDigest'
+    | 'repositoryAnchorId'
+    | 'surfaceRef'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly waveDefinitions: WaveDefinition.ObjectSet;
+    readonly commandSurface: $SingleLinkAccessor<CommandSurface>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CoordinateId'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly coordinateId: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'DeclaredInFile'
-     */
-    readonly declaredInFile: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -79,15 +76,39 @@ export namespace PinnedSurface {
     /**
      *   property status: active
      *
-     *   display name: 'IsFloor'
+     *   display name: 'IsVerified'
      */
-    readonly isFloor: $PropType['boolean'] | undefined;
+    readonly isVerified: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PinnedSha'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly pinnedSha: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'PinnedAt'
+     */
+    readonly pinnedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'PinnedDigest'
+     */
+    readonly pinnedDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SurfaceRef'
+     */
+    readonly surfaceRef: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -130,8 +151,8 @@ export interface PinnedSurface extends $ObjectTypeDefinition {
     strictProps: PinnedSurface.StrictProps;
     requiredProps: 'entityId';
     apiName: 'PinnedSurface';
-    description: 'A dependency or library coordinate pinned to an exact git SHA, ensuring reproducible builds across project files.';
-    displayName: 'Pinned Surface';
+    description: 'A pinned coordinate binding a specific surface to a verified state, used by the verify-pinned-surface script to ensure reproducibility.';
+    displayName: 'Pinned Surface Coordinate';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -139,13 +160,13 @@ export interface PinnedSurface extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      waveDefinitions: $ObjectMetadata.Link<WaveDefinition, true>;
+      commandSurface: $ObjectMetadata.Link<CommandSurface, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -154,21 +175,15 @@ export interface PinnedSurface extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CoordinateId'
+       *   display name: 'CanonicalTargetId'
        */
-      coordinateId: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'DeclaredInFile'
-       */
-      declaredInFile: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -196,15 +211,39 @@ export interface PinnedSurface extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsFloor'
+       *   display name: 'IsVerified'
        */
-      isFloor: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isVerified: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PinnedSha'
+       *   display name: 'OntologyVerificationState'
        */
-      pinnedSha: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'PinnedAt'
+       */
+      pinnedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'PinnedDigest'
+       */
+      pinnedDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SurfaceRef'
+       */
+      surfaceRef: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

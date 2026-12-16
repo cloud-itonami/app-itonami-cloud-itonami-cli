@@ -3,7 +3,7 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { CommandSurface } from './CommandSurface.js';
 import type { SessionRecord } from './SessionRecord.js';
-import type { RuntimeBenchmark } from './RuntimeBenchmark.js';
+import type { WaveDefinition } from './WaveDefinition.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -19,37 +19,45 @@ import type {
 
 export namespace AgentExecution {
   export type PropertyKeys =
-    | 'agentLabel'
-    | 'capacityUnits'
+    | 'canonicalTargetId'
+    | 'capacityUsed'
+    | 'completedAt'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isCompleted'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'startedAt'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
     readonly commandSurface: $SingleLinkAccessor<CommandSurface>;
-    readonly runtimeBenchmark: $SingleLinkAccessor<RuntimeBenchmark>;
     readonly sessionRecords: SessionRecord.ObjectSet;
+    readonly waveDefinition: $SingleLinkAccessor<WaveDefinition>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'AgentLabel'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly agentLabel: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'CapacityUnits'
+     *   display name: 'CapacityUsed'
      */
-    readonly capacityUnits: $PropType['integer'] | undefined;
+    readonly capacityUsed: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CompletedAt'
+     */
+    readonly completedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -83,9 +91,15 @@ export namespace AgentExecution {
     /**
      *   property status: active
      *
-     *   display name: 'IsCompleted'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isCompleted: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -134,7 +148,7 @@ export interface AgentExecution extends $ObjectTypeDefinition {
     strictProps: AgentExecution.StrictProps;
     requiredProps: 'entityId';
     apiName: 'AgentExecution';
-    description: 'A single agent run within the Itonami Cloud platform, tracking lifecycle, capacity, and outcome.';
+    description: 'A single governed execution of an Itonami Cloud agent, tracking lifecycle from start through completion with egress and validation posture.';
     displayName: 'Agent Execution';
     icon: {
       type: 'blueprint';
@@ -143,15 +157,15 @@ export interface AgentExecution extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
       commandSurface: $ObjectMetadata.Link<CommandSurface, false>;
-      runtimeBenchmark: $ObjectMetadata.Link<RuntimeBenchmark, false>;
       sessionRecords: $ObjectMetadata.Link<SessionRecord, true>;
+      waveDefinition: $ObjectMetadata.Link<WaveDefinition, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -160,15 +174,21 @@ export interface AgentExecution extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'AgentLabel'
+       *   display name: 'CanonicalTargetId'
        */
-      agentLabel: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'CapacityUnits'
+       *   display name: 'CapacityUsed'
        */
-      capacityUnits: $PropertyDef<'integer', 'nullable', 'single'>;
+      capacityUsed: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CompletedAt'
+       */
+      completedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -202,9 +222,15 @@ export interface AgentExecution extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsCompleted'
+       *   display name: 'OntologyVerificationState'
        */
-      isCompleted: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

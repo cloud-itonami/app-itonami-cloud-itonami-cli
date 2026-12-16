@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace registerCommandSurface {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     commandTerm: {
       displayName: 'CommandTerm';
       multiplicity: false;
@@ -47,17 +53,35 @@ export namespace registerCommandSurface {
       nullable: false;
       type: 'string';
     };
-    isInteractive: {
-      displayName: 'IsInteractive';
+    handlerRef: {
+      displayName: 'HandlerRef';
       multiplicity: false;
       nullable: false;
+      type: 'string';
+    };
+    isRegistered: {
+      displayName: 'IsRegistered';
+      multiplicity: false;
+      nullable: true;
       type: 'boolean';
     };
-    lastModified: {
-      displayName: 'LastModified';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    registeredAt: {
+      displayName: 'RegisteredAt';
       multiplicity: false;
       nullable: true;
       type: 'timestamp';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     routeCount: {
       displayName: 'RouteCount';
@@ -80,9 +104,11 @@ export namespace registerCommandSurface {
   };
 
   /**
-   * Registers a new command or subcommand in the CLI surface with its term, route count, and interactivity flag.
+   * Registers a new terminal command term and its handler into the CLI dispatch table, setting isRegistered to true and recording the registration timestamp.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly commandTerm: ActionParam.PrimitiveType<'string'>;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
@@ -95,9 +121,15 @@ export namespace registerCommandSurface {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isInteractive: ActionParam.PrimitiveType<'boolean'>;
+    readonly handlerRef: ActionParam.PrimitiveType<'string'>;
 
-    readonly lastModified?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly isRegistered?: ActionParam.PrimitiveType<'boolean'> | null;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly registeredAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly routeCount: ActionParam.PrimitiveType<'integer'>;
 
@@ -109,7 +141,7 @@ export namespace registerCommandSurface {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Registers a new command or subcommand in the CLI surface with its term, route count, and interactivity flag.
+     * Registers a new terminal command term and its handler into the CLI dispatch table, setting isRegistered to true and recording the registration timestamp.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: registerCommandSurface.Params,
@@ -124,20 +156,24 @@ export namespace registerCommandSurface {
 }
 
 /**
- * Registers a new command or subcommand in the CLI surface with its term, route count, and interactivity flag.
+ * Registers a new terminal command term and its handler into the CLI dispatch table, setting isRegistered to true and recording the registration timestamp.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"string">} commandTerm
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} isInteractive
- * @param {ActionParam.PrimitiveType<"timestamp">} [lastModified]
+ * @param {ActionParam.PrimitiveType<"string">} handlerRef
+ * @param {ActionParam.PrimitiveType<"boolean">} [isRegistered]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [registeredAt]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"integer">} routeCount
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
@@ -145,7 +181,7 @@ export namespace registerCommandSurface {
 export interface registerCommandSurface extends ActionDefinition<registerCommandSurface.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'registerCommandSurface';
-    description: 'Registers a new command or subcommand in the CLI surface with its term, route count, and interactivity flag.';
+    description: 'Registers a new terminal command term and its handler into the CLI dispatch table, setting isRegistered to true and recording the registration timestamp.';
     displayName: 'Register Command Surface';
     modifiedEntities: {
       CommandSurface: {

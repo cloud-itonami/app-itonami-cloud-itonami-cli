@@ -11,10 +11,16 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace recordRuntimeBenchmark {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    benchmarkLabel: {
-      displayName: 'BenchmarkLabel';
+    benchmarkDate: {
+      displayName: 'BenchmarkDate';
       multiplicity: false;
       nullable: false;
+      type: 'timestamp';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     createdAt: {
@@ -22,12 +28,6 @@ export namespace recordRuntimeBenchmark {
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
-    };
-    durationMs: {
-      displayName: 'DurationMs';
-      multiplicity: false;
-      nullable: false;
-      type: 'double';
     };
     egressPermitted: {
       displayName: 'EgressPermitted';
@@ -53,17 +53,41 @@ export namespace recordRuntimeBenchmark {
       nullable: false;
       type: 'string';
     };
-    isPassing: {
-      displayName: 'IsPassing';
-      multiplicity: false;
-      nullable: false;
-      type: 'boolean';
-    };
-    measuredAt: {
-      displayName: 'MeasuredAt';
+    isPass: {
+      displayName: 'IsPass';
       multiplicity: false;
       nullable: true;
-      type: 'timestamp';
+      type: 'boolean';
+    };
+    latencyMs: {
+      displayName: 'LatencyMs';
+      multiplicity: false;
+      nullable: false;
+      type: 'double';
+    };
+    memoryMb: {
+      displayName: 'MemoryMb';
+      multiplicity: false;
+      nullable: true;
+      type: 'double';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    throughputOps: {
+      displayName: 'ThroughputOps';
+      multiplicity: false;
+      nullable: false;
+      type: 'double';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -80,14 +104,14 @@ export namespace recordRuntimeBenchmark {
   };
 
   /**
-   * Logs a measured benchmark result including duration, pass/fail status, and timestamp.
+   * Records a new runtime benchmark measurement including latency, throughput, and memory metrics, evaluating whether the run passes acceptance thresholds.
    */
   export interface Params {
-    readonly benchmarkLabel: ActionParam.PrimitiveType<'string'>;
+    readonly benchmarkDate: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
-
-    readonly durationMs: ActionParam.PrimitiveType<'double'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -97,9 +121,17 @@ export namespace recordRuntimeBenchmark {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isPassing: ActionParam.PrimitiveType<'boolean'>;
+    readonly isPass?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly measuredAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly latencyMs: ActionParam.PrimitiveType<'double'>;
+
+    readonly memoryMb?: ActionParam.PrimitiveType<'double'> | null;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly throughputOps: ActionParam.PrimitiveType<'double'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -109,7 +141,7 @@ export namespace recordRuntimeBenchmark {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Logs a measured benchmark result including duration, pass/fail status, and timestamp.
+     * Records a new runtime benchmark measurement including latency, throughput, and memory metrics, evaluating whether the run passes acceptance thresholds.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: recordRuntimeBenchmark.Params,
@@ -124,28 +156,32 @@ export namespace recordRuntimeBenchmark {
 }
 
 /**
- * Logs a measured benchmark result including duration, pass/fail status, and timestamp.
+ * Records a new runtime benchmark measurement including latency, throughput, and memory metrics, evaluating whether the run passes acceptance thresholds.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} benchmarkLabel
+ * @param {ActionParam.PrimitiveType<"timestamp">} benchmarkDate
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"double">} durationMs
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} isPassing
- * @param {ActionParam.PrimitiveType<"timestamp">} [measuredAt]
+ * @param {ActionParam.PrimitiveType<"boolean">} [isPass]
+ * @param {ActionParam.PrimitiveType<"double">} latencyMs
+ * @param {ActionParam.PrimitiveType<"double">} [memoryMb]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"double">} throughputOps
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface recordRuntimeBenchmark extends ActionDefinition<recordRuntimeBenchmark.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'recordRuntimeBenchmark';
-    description: 'Logs a measured benchmark result including duration, pass/fail status, and timestamp.';
+    description: 'Records a new runtime benchmark measurement including latency, throughput, and memory metrics, evaluating whether the run passes acceptance thresholds.';
     displayName: 'Record Runtime Benchmark';
     modifiedEntities: {
       RuntimeBenchmark: {

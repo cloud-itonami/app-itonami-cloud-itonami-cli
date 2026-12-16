@@ -1,0 +1,36 @@
+; Markdown Documentation OaC Manifest for cloud-itonami/app-itonami-cloud-itonami-cli
+; Metadata + SHA-256 index only (full-text-held: false, ADR-0093 safe).
+
+(ontology cloud.itonami.itonamicloudcliontology.docs
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-cli")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba"])
+  (:md-count 4)
+  (:full-text-held false)
+
+  (instance :gov/DocumentationArtifact :md/doc-1
+    (:md/path "90-docs/itonami-cloud-100-agent-capacity-2026-11-28.md")
+    (:md/role :doc)
+    (:md/bytes 7728)
+    (:md/sha256 "43702b88cf2e9400b080735ae4a84c8c2e238edef29469991c9ae7e8fbaad7c8"))
+
+  (instance :gov/DocumentationArtifact :md/doc-2
+    (:md/path "90-docs/itonami-cloud-agent-execution.md")
+    (:md/role :doc)
+    (:md/bytes 15262)
+    (:md/sha256 "d34dc26b8bf7ec51f3db18586994905cf93f70565fbf39987066b71c899d4324"))
+
+  (instance :gov/DocumentationArtifact :md/doc-3
+    (:md/path "90-docs/itonami-cloud-runtime-benchmark-2026-11-28.md")
+    (:md/role :doc)
+    (:md/bytes 6143)
+    (:md/sha256 "b1b7b715cf54a8384576a5713150fa0458b86de7d006c2c56c762cf8e489d732"))
+
+  (instance :gov/DocumentationArtifact :md/doc-4
+    (:md/path "README.md")
+    (:md/role :readme)
+    (:md/bytes 5545)
+    (:md/sha256 "35cd53f36c5ad7356f57637311aed963790aab8132af353e4c958d263d622bd2"))
+
+)

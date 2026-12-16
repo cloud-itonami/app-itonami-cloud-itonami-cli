@@ -11,17 +11,23 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace startAgentExecution {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    agentLabel: {
-      displayName: 'AgentLabel';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
-    capacityUnits: {
-      displayName: 'CapacityUnits';
+    capacityUsed: {
+      displayName: 'CapacityUsed';
       multiplicity: false;
       nullable: false;
-      type: 'integer';
+      type: 'double';
+    };
+    completedAt: {
+      displayName: 'CompletedAt';
+      multiplicity: false;
+      nullable: false;
+      type: 'timestamp';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -53,16 +59,22 @@ export namespace startAgentExecution {
       nullable: false;
       type: 'string';
     };
-    isCompleted: {
-      displayName: 'IsCompleted';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
-      nullable: false;
-      type: 'boolean';
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     startedAt: {
       displayName: 'StartedAt';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'timestamp';
     };
     updatedAt: {
@@ -80,12 +92,14 @@ export namespace startAgentExecution {
   };
 
   /**
-   * Initiates a new agent execution record with a given label and capacity allocation.
+   * Initiates a governed agent execution with a specified execution mode and egress posture, recording the start timestamp and computing the validation digest.
    */
   export interface Params {
-    readonly agentLabel: ActionParam.PrimitiveType<'string'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly capacityUnits: ActionParam.PrimitiveType<'integer'>;
+    readonly capacityUsed: ActionParam.PrimitiveType<'double'>;
+
+    readonly completedAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -97,9 +111,11 @@ export namespace startAgentExecution {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isCompleted: ActionParam.PrimitiveType<'boolean'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly startedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly startedAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -109,7 +125,7 @@ export namespace startAgentExecution {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Initiates a new agent execution record with a given label and capacity allocation.
+     * Initiates a governed agent execution with a specified execution mode and egress posture, recording the start timestamp and computing the validation digest.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: startAgentExecution.Params,
@@ -124,28 +140,30 @@ export namespace startAgentExecution {
 }
 
 /**
- * Initiates a new agent execution record with a given label and capacity allocation.
+ * Initiates a governed agent execution with a specified execution mode and egress posture, recording the start timestamp and computing the validation digest.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} agentLabel
- * @param {ActionParam.PrimitiveType<"integer">} capacityUnits
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"double">} capacityUsed
+ * @param {ActionParam.PrimitiveType<"timestamp">} completedAt
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} isCompleted
- * @param {ActionParam.PrimitiveType<"timestamp">} [startedAt]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"timestamp">} startedAt
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface startAgentExecution extends ActionDefinition<startAgentExecution.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'startAgentExecution';
-    description: 'Initiates a new agent execution record with a given label and capacity allocation.';
+    description: 'Initiates a governed agent execution with a specified execution mode and egress posture, recording the start timestamp and computing the validation digest.';
     displayName: 'Start Agent Execution';
     modifiedEntities: {
       AgentExecution: {

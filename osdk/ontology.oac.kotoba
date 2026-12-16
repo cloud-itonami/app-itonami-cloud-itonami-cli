@@ -2,121 +2,141 @@
 ; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
 ; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
 
-(ontology cloud.itonami.itonamicloudcli.ontology
+(ontology cloud.itonami.itonamicloudcliontology.ontology
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-14")
+  (:verification-state :confirmed)
+  (:as-of "2026-12-16")
   (:authority "cloud-itonami/app-itonami-cloud-itonami-cli")
-  (:iri-base "https://itonami.cloud/ns/itonami-cloud-cli#")
+  (:iri-base "https://itonami.cloud/ns/itonami-cloud-cli-ontology#")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
-  (class :itonami-cloud-cli/CommandSurface
+  (class :itonami-cloud-cli-ontology/CommandSurface
     (:extends [:kotoba/Resource])
-    (:implements [:itonami-cloud-cli/DomainGovernedArtifact])
-    (:primary-key :itonami-cloud-cli/entityId)
-    (:required [:itonami-cloud-cli/entityId :itonami-cloud-cli/commandTerm :itonami-cloud-cli/routeCount :itonami-cloud-cli/isInteractive :itonami-cloud-cli/lastModified])
-    (:invariant "For every PinnedSurface, the pinnedSha must match across all declaredInFile entries for the same coordinateId.")
-    (:meaning "Ensures that every dependency coordinate declared across project files (deps.edn, nbb.edn) resolves to the same pinned SHA, preventing silen"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :confirmed)
+    (:primary-key :itonami-cloud-cli-ontology/entityId)
+    (:required [:itonami-cloud-cli-ontology/entityId :itonami-cloud-cli-ontology/commandTerm :itonami-cloud-cli-ontology/routeCount :itonami-cloud-cli-ontology/handlerRef :itonami-cloud-cli-ontology/isRegistered :itonami-cloud-cli-ontology/registeredAt])
+    (:invariant "A CommandSurface must have isRegistered set to true before any AgentExecution can reference it via the commandSurfaceExecutesAgent link.")
+    (:meaning "Governs the lifecycle and registration state of terminal command surfaces within the Itonami CLI dispatch table."))
 
-  (class :itonami-cloud-cli/AgentExecution
+  (class :itonami-cloud-cli-ontology/AgentExecution
     (:extends [:kotoba/Resource])
-    (:implements [:itonami-cloud-cli/DomainGovernedArtifact])
-    (:primary-key :itonami-cloud-cli/entityId)
-    (:required [:itonami-cloud-cli/entityId :itonami-cloud-cli/agentLabel :itonami-cloud-cli/capacityUnits :itonami-cloud-cli/isCompleted :itonami-cloud-cli/startedAt])
-    (:invariant "The sum of capacityUnits across all active AgentExecution records must not exceed the platform capacity ceiling.")
-    (:meaning "Tracks and constrains agent execution resource consumption against the platform's capacity model documented in agent-capacity benchmarks."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :confirmed)
+    (:primary-key :itonami-cloud-cli-ontology/entityId)
+    (:required [:itonami-cloud-cli-ontology/entityId :itonami-cloud-cli-ontology/startedAt :itonami-cloud-cli-ontology/completedAt :itonami-cloud-cli-ontology/capacityUsed])
+    (:invariant "An AgentExecution with executionMode VALIDATE_ONLY must have egressPermitted set to false per ADR-2608130100 egress posture.")
+    (:meaning "Enforces the Palantir OSDK governed execution mode distinction between VALIDATE_ONLY and VALIDATE_AND_EXECUTE for agent runs."))
 
-  (class :itonami-cloud-cli/PinnedSurface
+  (class :itonami-cloud-cli-ontology/SessionRecord
     (:extends [:kotoba/Resource])
-    (:implements [:itonami-cloud-cli/DomainGovernedArtifact])
-    (:primary-key :itonami-cloud-cli/entityId)
-    (:required [:itonami-cloud-cli/entityId :itonami-cloud-cli/coordinateId :itonami-cloud-cli/pinnedSha :itonami-cloud-cli/isFloor :itonami-cloud-cli/declaredInFile])
-    (:invariant "Every AgentExecution must be linked to at least one SessionRecord where isActive is true at the time of execution start.")
-    (:meaning "Guarantees that a CLI session is properly authenticated and that its associated agent executions are traceable back to a valid login."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :confirmed)
+    (:primary-key :itonami-cloud-cli-ontology/entityId)
+    (:required [:itonami-cloud-cli-ontology/entityId :itonami-cloud-cli-ontology/authLabel :itonami-cloud-cli-ontology/openedAt :itonami-cloud-cli-ontology/closedAt :itonami-cloud-cli-ontology/isActive :itonami-cloud-cli-ontology/storeRef])
+    (:invariant "A WaveDefinition with isClosed true must have a non-null closedAt timestamp, and no new AgentExecution may link to it after closure.")
+    (:meaning "Maintains the open/closed lifecycle of wave definitions to ensure no new agent executions are associated with closed waves."))
 
-  (class :itonami-cloud-cli/RuntimeBenchmark
+  (class :itonami-cloud-cli-ontology/WaveDefinition
     (:extends [:kotoba/Resource])
-    (:implements [:itonami-cloud-cli/DomainGovernedArtifact])
-    (:primary-key :itonami-cloud-cli/entityId)
-    (:required [:itonami-cloud-cli/entityId :itonami-cloud-cli/benchmarkLabel :itonami-cloud-cli/durationMs :itonami-cloud-cli/isPassing :itonami-cloud-cli/measuredAt])
-    (:invariant "A WaveDefinition with isDelivered set to true must have all linked CommandSurfaces and PinnedSurfaces in a terminal state.")
-    (:meaning "Enforces that all artifacts within a wave definition are delivered before the wave is marked complete, maintaining release cadence."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :confirmed)
+    (:primary-key :itonami-cloud-cli-ontology/entityId)
+    (:required [:itonami-cloud-cli-ontology/entityId :itonami-cloud-cli-ontology/waveNumber :itonami-cloud-cli-ontology/category :itonami-cloud-cli-ontology/isClosed :itonami-cloud-cli-ontology/closedAt :itonami-cloud-cli-ontology/openedAt])
+    (:invariant "A SessionRecord must have a non-empty authLabel before isActive is set to true.")
+    (:meaning "Binds authentication labels to session records to ensure traceability of who opened each REPL or one-shot session."))
 
-  (class :itonami-cloud-cli/SessionRecord
+  (class :itonami-cloud-cli-ontology/RuntimeBenchmark
     (:extends [:kotoba/Resource])
-    (:implements [:itonami-cloud-cli/DomainGovernedArtifact])
-    (:primary-key :itonami-cloud-cli/entityId)
-    (:required [:itonami-cloud-cli/entityId :itonami-cloud-cli/sessionLabel :itonami-cloud-cli/isActive :itonami-cloud-cli/openedAt :itonami-cloud-cli/reconnectCount])
-    (:invariant "A RuntimeBenchmark with isPassing set to true must have a measuredAt timestamp within 30 days of the current evaluation date.")
-    (:meaning "Ensures that runtime benchmarks are measured under controlled conditions and that passing results are used as acceptance gates."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :confirmed)
+    (:primary-key :itonami-cloud-cli-ontology/entityId)
+    (:required [:itonami-cloud-cli-ontology/entityId :itonami-cloud-cli-ontology/benchmarkDate :itonami-cloud-cli-ontology/latencyMs :itonami-cloud-cli-ontology/throughputOps :itonami-cloud-cli-ontology/memoryMb :itonami-cloud-cli-ontology/isPass])
+    (:invariant "A RuntimeBenchmark with isPass true must have latencyMs below the configured threshold and memoryMb within the resource budget.")
+    (:meaning "Evaluates runtime benchmark measurements against acceptance criteria to determine pass/fail status."))
 
-  (class :itonami-cloud-cli/WaveDefinition
+  (class :itonami-cloud-cli-ontology/PinnedSurface
     (:extends [:kotoba/Resource])
-    (:implements [:itonami-cloud-cli/DomainGovernedArtifact])
-    (:primary-key :itonami-cloud-cli/entityId)
-    (:required [:itonami-cloud-cli/entityId :itonami-cloud-cli/waveLabel :itonami-cloud-cli/category :itonami-cloud-cli/isDelivered :itonami-cloud-cli/deadlineAt])
-    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
-    (:meaning "A release wave grouping for the Itonami Cloud platform, tracking scope, category, and delivery status."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :confirmed)
+    (:primary-key :itonami-cloud-cli-ontology/entityId)
+    (:required [:itonami-cloud-cli-ontology/entityId :itonami-cloud-cli-ontology/surfaceRef :itonami-cloud-cli-ontology/pinnedDigest :itonami-cloud-cli-ontology/pinnedAt :itonami-cloud-cli-ontology/isVerified])
+    (:invariant "A PinnedSurface with isVerified true must have a non-null pinnedDigest that matches the current surface content hash.")
+    (:meaning "Ensures pinned surface coordinates remain verifiable and tamper-evident through digest binding."))
 
-  (relation :itonami-cloud-cli/commandSurfaceToAgentExecution
-    (:from :itonami-cloud-cli/CommandSurface)
-    (:to :itonami-cloud-cli/AgentExecution)
-    (:foreign-key :itonami-cloud-cli/entityId))
+  (relation :itonami-cloud-cli-ontology/commandSurfaceExecutesAgent
+    (:from :itonami-cloud-cli-ontology/CommandSurface)
+    (:to :itonami-cloud-cli-ontology/AgentExecution)
+    (:foreign-key :itonami-cloud-cli-ontology/entityId))
 
-  (relation :itonami-cloud-cli/agentExecutionToSessionRecord
-    (:from :itonami-cloud-cli/AgentExecution)
-    (:to :itonami-cloud-cli/SessionRecord)
-    (:foreign-key :itonami-cloud-cli/entityId))
+  (relation :itonami-cloud-cli-ontology/agentExecutionBelongsToSession
+    (:from :itonami-cloud-cli-ontology/AgentExecution)
+    (:to :itonami-cloud-cli-ontology/SessionRecord)
+    (:foreign-key :itonami-cloud-cli-ontology/entityId))
 
-  (relation :itonami-cloud-cli/pinnedSurfaceToWaveDefinition
-    (:from :itonami-cloud-cli/PinnedSurface)
-    (:to :itonami-cloud-cli/WaveDefinition)
-    (:foreign-key :itonami-cloud-cli/entityId))
+  (relation :itonami-cloud-cli-ontology/waveDefinitionContainsAgentExecution
+    (:from :itonami-cloud-cli-ontology/WaveDefinition)
+    (:to :itonami-cloud-cli-ontology/AgentExecution)
+    (:foreign-key :itonami-cloud-cli-ontology/entityId))
 
-  (relation :itonami-cloud-cli/runtimeBenchmarkToAgentExecution
-    (:from :itonami-cloud-cli/RuntimeBenchmark)
-    (:to :itonami-cloud-cli/AgentExecution)
-    (:foreign-key :itonami-cloud-cli/entityId))
+  (relation :itonami-cloud-cli-ontology/waveDefinitionRecordsBenchmark
+    (:from :itonami-cloud-cli-ontology/WaveDefinition)
+    (:to :itonami-cloud-cli-ontology/RuntimeBenchmark)
+    (:foreign-key :itonami-cloud-cli-ontology/entityId))
 
-  (relation :itonami-cloud-cli/waveDefinitionToCommandSurface
-    (:from :itonami-cloud-cli/WaveDefinition)
-    (:to :itonami-cloud-cli/CommandSurface)
-    (:foreign-key :itonami-cloud-cli/entityId))
+  (relation :itonami-cloud-cli-ontology/commandSurfacePinsSurface
+    (:from :itonami-cloud-cli-ontology/CommandSurface)
+    (:to :itonami-cloud-cli-ontology/PinnedSurface)
+    (:foreign-key :itonami-cloud-cli-ontology/entityId))
 
-  (action :itonami-cloud-cli/register-command-surface
-    (:target :itonami-cloud-cli/CommandSurface)
+  (cross-relation :itonami-cloud-cli-ontology/itonamiCloudCliOntologyToRepositoryAnchor
+    (:from :itonami-cloud-cli-ontology/CommandSurface)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :itonami-cloud-cli-ontology/repositoryAnchorId))
+
+  (cross-relation :itonami-cloud-cli-ontology/itonamiCloudCliOntologyToCanonicalParent
+    (:from :itonami-cloud-cli-ontology/CommandSurface)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :itonami-cloud-cli-ontology/canonicalTargetId))
+
+  (action :itonami-cloud-cli-ontology/register-command-surface
+    (:target :itonami-cloud-cli-ontology/CommandSurface)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Registers a new command or subcommand in the CLI surface with its term, route count, and interactivity flag."))
+    (:meaning "Registers a new terminal command term and its handler into the CLI dispatch table, setting isRegistered to true and recording the registration timestamp."))
 
-  (action :itonami-cloud-cli/start-agent-execution
-    (:target :itonami-cloud-cli/AgentExecution)
+  (action :itonami-cloud-cli-ontology/start-agent-execution
+    (:target :itonami-cloud-cli-ontology/AgentExecution)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Initiates a new agent execution record with a given label and capacity allocation."))
+    (:meaning "Initiates a governed agent execution with a specified execution mode and egress posture, recording the start timestamp and computing the validation digest."))
 
-  (action :itonami-cloud-cli/pin-surface-coordinate
-    (:target :itonami-cloud-cli/PinnedSurface)
+  (action :itonami-cloud-cli-ontology/open-session-record
+    (:target :itonami-cloud-cli-ontology/SessionRecord)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Pins a dependency coordinate to an exact git SHA, enforcing reproducibility across project files."))
+    (:meaning "Opens a new REPL or one-shot session with the given authentication label, setting isActive to true and recording the open timestamp."))
 
-  (action :itonami-cloud-cli/record-runtime-benchmark
-    (:target :itonami-cloud-cli/RuntimeBenchmark)
+  (action :itonami-cloud-cli-ontology/close-wave-definition
+    (:target :itonami-cloud-cli-ontology/WaveDefinition)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Logs a measured benchmark result including duration, pass/fail status, and timestamp."))
+    (:meaning "Closes a wave definition, preventing further agent executions from being associated with it, and records the close timestamp."))
 
-  (action :itonami-cloud-cli/open-session-record
-    (:target :itonami-cloud-cli/SessionRecord)
+  (action :itonami-cloud-cli-ontology/record-runtime-benchmark
+    (:target :itonami-cloud-cli-ontology/RuntimeBenchmark)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Opens a new authenticated CLI session with a given label and marks it as active."))
+    (:meaning "Records a new runtime benchmark measurement including latency, throughput, and memory metrics, evaluating whether the run passes acceptance thresholds."))
 
-  (action :itonami-cloud-cli/close-wave-definition
-    (:target :itonami-cloud-cli/WaveDefinition)
+  (action :itonami-cloud-cli-ontology/pin-surface-coordinate
+    (:target :itonami-cloud-cli-ontology/PinnedSurface)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Marks a wave definition as fully delivered and records the closure timestamp."))
+    (:meaning "Pins a surface to a specific content digest for reproducibility verification, computing and storing the SHA-256 digest."))
 
 )
