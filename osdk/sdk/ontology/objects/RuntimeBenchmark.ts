@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { AgentExecution } from './AgentExecution.js';
+import type { WaveDefinition } from './WaveDefinition.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,41 +17,45 @@ import type {
 
 export namespace RuntimeBenchmark {
   export type PropertyKeys =
-    | 'benchmarkLabel'
+    | 'benchmarkDate'
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'durationMs'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isPassing'
-    | 'measuredAt'
+    | 'isPass'
+    | 'latencyMs'
+    | 'memoryMb'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'throughputOps'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly agentExecutions: AgentExecution.ObjectSet;
+    readonly waveDefinition: $SingleLinkAccessor<WaveDefinition>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'BenchmarkLabel'
+     *   display name: 'BenchmarkDate'
      */
-    readonly benchmarkLabel: $PropType['string'] | undefined;
+    readonly benchmarkDate: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'DurationMs'
-     */
-    readonly durationMs: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -79,15 +83,39 @@ export namespace RuntimeBenchmark {
     /**
      *   property status: active
      *
-     *   display name: 'IsPassing'
+     *   display name: 'IsPass'
      */
-    readonly isPassing: $PropType['boolean'] | undefined;
+    readonly isPass: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'MeasuredAt'
+     *   display name: 'LatencyMs'
      */
-    readonly measuredAt: $PropType['timestamp'] | undefined;
+    readonly latencyMs: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'MemoryMb'
+     */
+    readonly memoryMb: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ThroughputOps'
+     */
+    readonly throughputOps: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -130,7 +158,7 @@ export interface RuntimeBenchmark extends $ObjectTypeDefinition {
     strictProps: RuntimeBenchmark.StrictProps;
     requiredProps: 'entityId';
     apiName: 'RuntimeBenchmark';
-    description: 'A measured performance or capacity benchmark for the Itonami Cloud runtime, including cold-start and steady-state metrics.';
+    description: 'A recorded performance benchmark of the Itonami Cloud runtime, capturing latency, throughput, and resource metrics.';
     displayName: 'Runtime Benchmark';
     icon: {
       type: 'blueprint';
@@ -139,13 +167,13 @@ export interface RuntimeBenchmark extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      agentExecutions: $ObjectMetadata.Link<AgentExecution, true>;
+      waveDefinition: $ObjectMetadata.Link<WaveDefinition, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -154,21 +182,21 @@ export interface RuntimeBenchmark extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'BenchmarkLabel'
+       *   display name: 'BenchmarkDate'
        */
-      benchmarkLabel: $PropertyDef<'string', 'nullable', 'single'>;
+      benchmarkDate: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'DurationMs'
-       */
-      durationMs: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -196,15 +224,39 @@ export interface RuntimeBenchmark extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsPassing'
+       *   display name: 'IsPass'
        */
-      isPassing: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isPass: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'MeasuredAt'
+       *   display name: 'LatencyMs'
        */
-      measuredAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      latencyMs: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'MemoryMb'
+       */
+      memoryMb: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ThroughputOps'
+       */
+      throughputOps: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *

@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,51 +34,92 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-cloud-itonami-cli under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
@@ -84,7 +128,7 @@ export const objCommandSurface = defineObject({
   apiName: "CommandSurface",
   displayName: "Command Surface",
   pluralDisplayName: "Command Surfaces",
-  description: "A named command or subcommand exposed by the Itonami CLI, mapped to a route and argument grammar.",
+  description: "A named terminal command route registered in the Itonami CLI, mapping a term to a handler and its associated route count.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
@@ -92,12 +136,16 @@ export const objCommandSurface = defineObject({
     entityId: str(),
     commandTerm: str(),
     routeCount: int(),
-    isInteractive: bool(),
-    lastModified: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    handlerRef: str(),
+    isRegistered: bool(),
+    registeredAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -107,66 +155,22 @@ export const objAgentExecution = defineObject({
   apiName: "AgentExecution",
   displayName: "Agent Execution",
   pluralDisplayName: "Agent Executions",
-  description: "A single agent run within the Itonami Cloud platform, tracking lifecycle, capacity, and outcome.",
+  description: "A single governed execution of an Itonami Cloud agent, tracking lifecycle from start through completion with egress and validation posture.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    agentLabel: str(),
-    capacityUnits: int(),
-    isCompleted: bool(),
     startedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objPinnedSurface = defineObject({
-  apiName: "PinnedSurface",
-  displayName: "Pinned Surface",
-  pluralDisplayName: "Pinned Surfaces",
-  description: "A dependency or library coordinate pinned to an exact git SHA, ensuring reproducible builds across project files.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    coordinateId: str(),
-    pinnedSha: str(),
-    isFloor: bool(),
-    declaredInFile: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objRuntimeBenchmark = defineObject({
-  apiName: "RuntimeBenchmark",
-  displayName: "Runtime Benchmark",
-  pluralDisplayName: "Runtime Benchmarks",
-  description: "A measured performance or capacity benchmark for the Itonami Cloud runtime, including cold-start and steady-state metrics.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    benchmarkLabel: str(),
-    durationMs: dbl(),
-    isPassing: bool(),
-    measuredAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    completedAt: ts(),
+    capacityUsed: dbl(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -176,20 +180,24 @@ export const objSessionRecord = defineObject({
   apiName: "SessionRecord",
   displayName: "Session Record",
   pluralDisplayName: "Session Records",
-  description: "An authenticated CLI session, tracking login state, label, and associated agent executions.",
+  description: "An interactive REPL or one-shot session opened through the Itonami CLI, tracking authentication label and lifecycle.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    sessionLabel: str(),
-    isActive: bool(),
+    authLabel: str(),
     openedAt: ts(),
-    reconnectCount: int(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    closedAt: ts(),
+    isActive: bool(),
+    storeRef: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -199,27 +207,84 @@ export const objWaveDefinition = defineObject({
   apiName: "WaveDefinition",
   displayName: "Wave Definition",
   pluralDisplayName: "Wave Definitions",
-  description: "A release wave grouping for the Itonami Cloud platform, tracking scope, category, and delivery status.",
+  description: "A deployment wave definition used by the Itonami CLI to coordinate release and infrastructure changes across the cloud-itonami platform.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    waveLabel: str(),
+    waveNumber: int(),
     category: str(),
-    isDelivered: bool(),
-    deadlineAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    isClosed: bool(),
+    closedAt: ts(),
+    openedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const linkCommandSurfaceToAgentExecution = defineLink({
-  apiName: "commandSurfaceToAgentExecution",
+export const objRuntimeBenchmark = defineObject({
+  apiName: "RuntimeBenchmark",
+  displayName: "Runtime Benchmark",
+  pluralDisplayName: "Runtime Benchmarks",
+  description: "A recorded performance benchmark of the Itonami Cloud runtime, capturing latency, throughput, and resource metrics.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    benchmarkDate: ts(),
+    latencyMs: dbl(),
+    throughputOps: dbl(),
+    memoryMb: dbl(),
+    isPass: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objPinnedSurface = defineObject({
+  apiName: "PinnedSurface",
+  displayName: "Pinned Surface Coordinate",
+  pluralDisplayName: "Pinned Surface Coordinates",
+  description: "A pinned coordinate binding a specific surface to a verified state, used by the verify-pinned-surface script to ensure reproducibility.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    surfaceRef: str(),
+    pinnedDigest: str(),
+    pinnedAt: ts(),
+    isVerified: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const linkCommandSurfaceExecutesAgent = defineLink({
+  apiName: "commandSurfaceExecutesAgent",
   one: {
     object: objCommandSurface,
     metadata: {
@@ -241,8 +306,8 @@ export const linkCommandSurfaceToAgentExecution = defineLink({
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkAgentExecutionToSessionRecord = defineLink({
-  apiName: "agentExecutionToSessionRecord",
+export const linkAgentExecutionBelongsToSession = defineLink({
+  apiName: "agentExecutionBelongsToSession",
   one: {
     object: objAgentExecution,
     metadata: {
@@ -264,33 +329,10 @@ export const linkAgentExecutionToSessionRecord = defineLink({
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkPinnedSurfaceToWaveDefinition = defineLink({
-  apiName: "pinnedSurfaceToWaveDefinition",
+export const linkWaveDefinitionContainsAgentExecution = defineLink({
+  apiName: "waveDefinitionContainsAgentExecution",
   one: {
-    object: objPinnedSurface,
-    metadata: {
-      apiName: "waveDefinitions",
-      displayName: "waveDefinitions",
-      pluralDisplayName: "waveDefinitions",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
     object: objWaveDefinition,
-    metadata: {
-      apiName: "pinnedSurface",
-      displayName: "pinnedSurface",
-      pluralDisplayName: "pinnedSurface",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkRuntimeBenchmarkToAgentExecution = defineLink({
-  apiName: "runtimeBenchmarkToAgentExecution",
-  one: {
-    object: objRuntimeBenchmark,
     metadata: {
       apiName: "agentExecutions",
       displayName: "agentExecutions",
@@ -301,28 +343,28 @@ export const linkRuntimeBenchmarkToAgentExecution = defineLink({
   toMany: {
     object: objAgentExecution,
     metadata: {
-      apiName: "runtimeBenchmark",
-      displayName: "runtimeBenchmark",
-      pluralDisplayName: "runtimeBenchmark",
+      apiName: "waveDefinition",
+      displayName: "waveDefinition",
+      pluralDisplayName: "waveDefinition",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkWaveDefinitionToCommandSurface = defineLink({
-  apiName: "waveDefinitionToCommandSurface",
+export const linkWaveDefinitionRecordsBenchmark = defineLink({
+  apiName: "waveDefinitionRecordsBenchmark",
   one: {
     object: objWaveDefinition,
     metadata: {
-      apiName: "commandSurfaces",
-      displayName: "commandSurfaces",
-      pluralDisplayName: "commandSurfaces",
+      apiName: "runtimeBenchmarks",
+      displayName: "runtimeBenchmarks",
+      pluralDisplayName: "runtimeBenchmarks",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objCommandSurface,
+    object: objRuntimeBenchmark,
     metadata: {
       apiName: "waveDefinition",
       displayName: "waveDefinition",
@@ -333,17 +375,86 @@ export const linkWaveDefinitionToCommandSurface = defineLink({
   manyForeignKeyProperty: "entityId",
 });
 
+export const linkCommandSurfacePinsSurface = defineLink({
+  apiName: "commandSurfacePinsSurface",
+  one: {
+    object: objCommandSurface,
+    metadata: {
+      apiName: "pinnedSurfaces",
+      displayName: "pinnedSurfaces",
+      pluralDisplayName: "pinnedSurfaces",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objPinnedSurface,
+    metadata: {
+      apiName: "commandSurface",
+      displayName: "commandSurface",
+      pluralDisplayName: "commandSurface",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "itonamiCloudCliOntologyToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "itonamiCloudCliOntologyGovernedRecords",
+      displayName: "itonamiCloudCliOntologyGovernedRecords",
+      pluralDisplayName: "itonamiCloudCliOntologyGovernedRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objCommandSurface,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "itonamiCloudCliOntologyToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "itonamiCloudCliOntologyDomainItems",
+      displayName: "itonamiCloudCliOntologyDomainItems",
+      pluralDisplayName: "itonamiCloudCliOntologyDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objCommandSurface,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
+});
+
 export const actionRegisterCommandSurface = defineCreateObjectAction({
   objectType: objCommandSurface,
   apiName: "register-command-surface",
   displayName: "Register Command Surface",
-  description: "Registers a new command or subcommand in the CLI surface with its term, route count, and interactivity flag.",
+  description: "Registers a new terminal command term and its handler into the CLI dispatch table, setting isRegistered to true and recording the registration timestamp.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     commandTerm: reqStr(),
     routeCount: reqInt(),
-    isInteractive: reqBool(),
+    handlerRef: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -356,51 +467,13 @@ export const actionStartAgentExecution = defineCreateObjectAction({
   objectType: objAgentExecution,
   apiName: "start-agent-execution",
   displayName: "Start Agent Execution",
-  description: "Initiates a new agent execution record with a given label and capacity allocation.",
+  description: "Initiates a governed agent execution with a specified execution mode and egress posture, recording the start timestamp and computing the validation digest.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    agentLabel: reqStr(),
-    capacityUnits: reqInt(),
-    isCompleted: reqBool(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionPinSurfaceCoordinate = defineCreateObjectAction({
-  objectType: objPinnedSurface,
-  apiName: "pin-surface-coordinate",
-  displayName: "Pin Surface Coordinate",
-  description: "Pins a dependency coordinate to an exact git SHA, enforcing reproducibility across project files.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    coordinateId: reqStr(),
-    pinnedSha: reqStr(),
-    isFloor: reqBool(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionRecordRuntimeBenchmark = defineCreateObjectAction({
-  objectType: objRuntimeBenchmark,
-  apiName: "record-runtime-benchmark",
-  displayName: "Record Runtime Benchmark",
-  description: "Logs a measured benchmark result including duration, pass/fail status, and timestamp.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    benchmarkLabel: reqStr(),
-    durationMs: reqDbl(),
-    isPassing: reqBool(),
+    startedAt: reqTs(),
+    completedAt: reqTs(),
+    capacityUsed: reqDbl(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -413,13 +486,13 @@ export const actionOpenSessionRecord = defineCreateObjectAction({
   objectType: objSessionRecord,
   apiName: "open-session-record",
   displayName: "Open Session Record",
-  description: "Opens a new authenticated CLI session with a given label and marks it as active.",
+  description: "Opens a new REPL or one-shot session with the given authentication label, setting isActive to true and recording the open timestamp.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    sessionLabel: reqStr(),
-    isActive: reqBool(),
+    authLabel: reqStr(),
     openedAt: reqTs(),
+    closedAt: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -432,13 +505,51 @@ export const actionCloseWaveDefinition = defineCreateObjectAction({
   objectType: objWaveDefinition,
   apiName: "close-wave-definition",
   displayName: "Close Wave Definition",
-  description: "Marks a wave definition as fully delivered and records the closure timestamp.",
+  description: "Closes a wave definition, preventing further agent executions from being associated with it, and records the close timestamp.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    waveLabel: reqStr(),
+    waveNumber: reqInt(),
     category: reqStr(),
-    isDelivered: reqBool(),
+    isClosed: reqBool(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionRecordRuntimeBenchmark = defineCreateObjectAction({
+  objectType: objRuntimeBenchmark,
+  apiName: "record-runtime-benchmark",
+  displayName: "Record Runtime Benchmark",
+  description: "Records a new runtime benchmark measurement including latency, throughput, and memory metrics, evaluating whether the run passes acceptance thresholds.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    benchmarkDate: reqTs(),
+    latencyMs: reqDbl(),
+    throughputOps: reqDbl(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionPinSurfaceCoordinate = defineCreateObjectAction({
+  objectType: objPinnedSurface,
+  apiName: "pin-surface-coordinate",
+  displayName: "Pin Surface Coordinate",
+  description: "Pins a surface to a specific content digest for reproducibility verification, computing and storing the SHA-256 digest.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    surfaceRef: reqStr(),
+    pinnedDigest: reqStr(),
+    pinnedAt: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

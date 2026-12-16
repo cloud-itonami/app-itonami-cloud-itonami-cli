@@ -1,8 +1,8 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { PinnedSurface } from './PinnedSurface.js';
-import type { CommandSurface } from './CommandSurface.js';
+import type { AgentExecution } from './AgentExecution.js';
+import type { RuntimeBenchmark } from './RuntimeBenchmark.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,24 +18,34 @@ import type {
 
 export namespace WaveDefinition {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'category'
+    | 'closedAt'
     | 'createdAt'
-    | 'deadlineAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isDelivered'
+    | 'isClosed'
+    | 'ontologyVerificationState'
+    | 'openedAt'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest'
-    | 'waveLabel';
+    | 'waveNumber';
 
   export interface Links {
-    readonly commandSurfaces: CommandSurface.ObjectSet;
-    readonly pinnedSurface: $SingleLinkAccessor<PinnedSurface>;
+    readonly agentExecutions: AgentExecution.ObjectSet;
+    readonly runtimeBenchmarks: RuntimeBenchmark.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -45,15 +55,15 @@ export namespace WaveDefinition {
     /**
      *   property status: active
      *
-     *   display name: 'CreatedAt'
+     *   display name: 'ClosedAt'
      */
-    readonly createdAt: $PropType['timestamp'] | undefined;
+    readonly closedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'DeadlineAt'
+     *   display name: 'CreatedAt'
      */
-    readonly deadlineAt: $PropType['timestamp'] | undefined;
+    readonly createdAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -81,9 +91,27 @@ export namespace WaveDefinition {
     /**
      *   property status: active
      *
-     *   display name: 'IsDelivered'
+     *   display name: 'IsClosed'
      */
-    readonly isDelivered: $PropType['boolean'] | undefined;
+    readonly isClosed: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OpenedAt'
+     */
+    readonly openedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -99,9 +127,9 @@ export namespace WaveDefinition {
     /**
      *   property status: active
      *
-     *   display name: 'WaveLabel'
+     *   display name: 'WaveNumber'
      */
-    readonly waveLabel: $PropType['string'] | undefined;
+    readonly waveNumber: $PropType['integer'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -132,7 +160,7 @@ export interface WaveDefinition extends $ObjectTypeDefinition {
     strictProps: WaveDefinition.StrictProps;
     requiredProps: 'entityId';
     apiName: 'WaveDefinition';
-    description: 'A release wave grouping for the Itonami Cloud platform, tracking scope, category, and delivery status.';
+    description: 'A deployment wave definition used by the Itonami CLI to coordinate release and infrastructure changes across the cloud-itonami platform.';
     displayName: 'Wave Definition';
     icon: {
       type: 'blueprint';
@@ -141,19 +169,25 @@ export interface WaveDefinition extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      commandSurfaces: $ObjectMetadata.Link<CommandSurface, true>;
-      pinnedSurface: $ObjectMetadata.Link<PinnedSurface, false>;
+      agentExecutions: $ObjectMetadata.Link<AgentExecution, true>;
+      runtimeBenchmarks: $ObjectMetadata.Link<RuntimeBenchmark, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -163,15 +197,15 @@ export interface WaveDefinition extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CreatedAt'
+       *   display name: 'ClosedAt'
        */
-      createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      closedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'DeadlineAt'
+       *   display name: 'CreatedAt'
        */
-      deadlineAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -199,9 +233,27 @@ export interface WaveDefinition extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsDelivered'
+       *   display name: 'IsClosed'
        */
-      isDelivered: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isClosed: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OpenedAt'
+       */
+      openedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -217,9 +269,9 @@ export interface WaveDefinition extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'WaveLabel'
+       *   display name: 'WaveNumber'
        */
-      waveLabel: $PropertyDef<'string', 'nullable', 'single'>;
+      waveNumber: $PropertyDef<'integer', 'nullable', 'single'>;
     };
     rid: 'ri.WaveDefinition';
     status: 'ACTIVE';

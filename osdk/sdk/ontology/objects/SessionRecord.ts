@@ -17,15 +17,19 @@ import type {
 
 export namespace SessionRecord {
   export type PropertyKeys =
+    | 'authLabel'
+    | 'canonicalTargetId'
+    | 'closedAt'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
     | 'isActive'
+    | 'ontologyVerificationState'
     | 'openedAt'
-    | 'reconnectCount'
-    | 'sessionLabel'
+    | 'repositoryAnchorId'
+    | 'storeRef'
     | 'updatedAt'
     | 'validationDigest';
 
@@ -34,6 +38,24 @@ export namespace SessionRecord {
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'AuthLabel'
+     */
+    readonly authLabel: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ClosedAt'
+     */
+    readonly closedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -73,21 +95,27 @@ export namespace SessionRecord {
     /**
      *   property status: active
      *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'OpenedAt'
      */
     readonly openedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ReconnectCount'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly reconnectCount: $PropType['integer'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SessionLabel'
+     *   display name: 'StoreRef'
      */
-    readonly sessionLabel: $PropType['string'] | undefined;
+    readonly storeRef: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -130,7 +158,7 @@ export interface SessionRecord extends $ObjectTypeDefinition {
     strictProps: SessionRecord.StrictProps;
     requiredProps: 'entityId';
     apiName: 'SessionRecord';
-    description: 'An authenticated CLI session, tracking login state, label, and associated agent executions.';
+    description: 'An interactive REPL or one-shot session opened through the Itonami CLI, tracking authentication label and lifecycle.';
     displayName: 'Session Record';
     icon: {
       type: 'blueprint';
@@ -139,10 +167,10 @@ export interface SessionRecord extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
       agentExecution: $ObjectMetadata.Link<AgentExecution, false>;
@@ -151,6 +179,24 @@ export interface SessionRecord extends $ObjectTypeDefinition {
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'AuthLabel'
+       */
+      authLabel: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ClosedAt'
+       */
+      closedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -190,21 +236,27 @@ export interface SessionRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'OpenedAt'
        */
       openedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ReconnectCount'
+       *   display name: 'RepositoryAnchorId'
        */
-      reconnectCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SessionLabel'
+       *   display name: 'StoreRef'
        */
-      sessionLabel: $PropertyDef<'string', 'nullable', 'single'>;
+      storeRef: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
